@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vulca 2.0 - Gestión Profesional</title>
+    <!-- Meta tags SEO -->
+    <meta name="description" content="Sistema de gestión ágil para vulcanización. Registro rápido de servicios y exportación automática de estados de pago en Excel.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vulca: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316', /* Naranja Industrial */
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                            950: '#431407',
+                        },
+                        darkcard: '#161619',
+                        darkbg: '#09090b',
+                        bordercolor: '#27272a'
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col select-none logged-out">
+
+
+    <!-- HEADER DE LA APP (Premium Visuals + Desktop Top Nav) -->
+    <header class="bg-darkcard border-b border-bordercolor px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-vulca-500 to-amber-500 flex items-center justify-center shadow-lg shadow-vulca-500/20">
+                <i data-lucide="wrench" class="w-5 h-5 text-white stroke-[2.5]"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight text-white flex items-center">
+                    VULCA <span class="text-vulca-500 ml-1 font-extrabold">2.0</span>
+                </h1>
+                <p class="text-[10px] text-zinc-500 font-medium uppercase tracking-wider">Gestión Profesional de Flotas</p>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav id="header-nav" class="hidden md:flex items-center space-x-2 bg-zinc-950 p-1 rounded-xl border border-bordercolor">
+            <button onclick="switchTab('taller')" id="desk-nav-taller" 
+                class="px-4 py-2 rounded-lg text-xs font-bold bg-vulca-500/10 text-vulca-500 transition-all flex items-center space-x-1.5">
+                <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+                <span>Taller</span>
+            </button>
+            <button onclick="switchTab('caja')" id="desk-nav-caja" 
+                class="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center space-x-1.5">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                <span>Caja</span>
+            </button>
+            <button onclick="switchTab('admin')" id="desk-nav-admin" 
+                class="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all flex items-center space-x-1.5">
+                <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                <span>Admin</span>
+            </button>
+        </nav>
+
+        <!-- Status Indicator & Logout Button -->
+        <div id="header-status" class="flex items-center space-x-2">
+            <div class="flex items-center space-x-2 bg-zinc-900 border border-bordercolor px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs text-zinc-400 font-medium hidden sm:inline">Taller Activo</span>
+                <span class="text-[10px] text-zinc-500 font-semibold sm:hidden">Activo</span>
+            </div>
+            
+            <button onclick="cerrarSesion()" class="p-2 bg-zinc-900 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 border border-bordercolor rounded-full transition-colors flex items-center justify-center shrink-0" title="Cerrar Sesión">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- FORMULARIO DE ACCESO LOGIN (Renderizado en el flujo bajo la cabecera) -->
+    <div id="login-container" class="flex-1 flex items-center justify-center p-4 min-h-[70vh]">
+        <div class="bg-darkcard border border-bordercolor w-full max-w-sm rounded-2xl p-6 space-y-6 shadow-2xl relative overflow-hidden">
+            <!-- Background gradient glow -->
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-vulca-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-tr from-vulca-500 to-amber-500 flex items-center justify-center shadow-lg shadow-vulca-500/25">
+                    <i data-lucide="lock" class="w-5 h-5 text-white stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold tracking-tight text-white flex items-center justify-center">
+                        ACCESO RESTRINGIDO
+                    </h2>
+                    <p class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mt-0.5">Identificación Requerida</p>
+                </div>
+            </div>
+
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label for="login-user" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Usuario</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-500">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="login-user" required placeholder="Ingrese usuario" autocomplete="off"
+                            class="w-full pl-9 pr-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-vulca-500 transition-all text-sm font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-pass" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Contraseña</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-zinc-500">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </span>
+                        <input type="password" id="login-pass" required placeholder="••••••••"
+                            class="w-full pl-9 pr-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-vulca-500 transition-all text-sm font-bold">
+                    </div>
+                </div>
+
+                <!-- Mantener Sesión Checkbox -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="login-keep-session"
+                        class="w-4 h-4 rounded bg-zinc-900 border-bordercolor text-vulca-500 focus:ring-0 focus:ring-offset-0 cursor-pointer">
+                    <label for="login-keep-session" class="text-xs font-semibold text-zinc-400 select-none cursor-pointer">Mantener la sesión iniciada</label>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 bg-gradient-to-r from-vulca-500 to-amber-600 hover:from-vulca-600 hover:to-amber-700 text-white font-bold rounded-xl text-xs transition-all shadow-lg flex items-center justify-center space-x-1.5">
+                    <i data-lucide="unlock" class="w-4 h-4"></i>
+                    <span>🔓 INICIAR SESIÓN</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main id="main-content" class="flex-1 px-4 py-6 md:px-8 md:py-8 max-w-7xl w-full mx-auto pb-24 md:pb-8">
+        
+        <!-- VISTA 1: TALLER (REGISTRO RÁPIDO) -->
+        <section id="view-taller" class="tab-content active space-y-5">
+            <div class="space-y-1">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <span class="mr-2">📝</span> Registro de Órden de Trabajo
+                </h2>
+                <p class="text-xs text-zinc-400">Ingrese los detalles del servicio realizado en el taller.</p>
+            </div>
+
+            <!-- Grid adaptable para PC -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- Columna Formulario (Col-span 2) -->
+                <form id="form-orden" class="lg:col-span-2 space-y-4 bg-darkcard p-6 rounded-2xl border border-bordercolor shadow-xl">
+                    
+                    <!-- Row 0: N° Orden y Fecha -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-num-orden" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">N° de Orden</label>
+                            <input type="number" id="input-num-orden" required
+                                class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white font-bold text-sm focus:outline-none focus:border-vulca-500 transition-all">
+                        </div>
+                        <div>
+                            <label for="input-fecha" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Fecha (AAAA-MM-DD)</label>
+                            <input type="text" id="input-fecha" required placeholder="YYYY-MM-DD"
+                                class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white text-sm focus:outline-none focus:border-vulca-500 transition-all font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Row 1: Patente y Chofer -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-patente" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Patente Vehículo</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                                    <i data-lucide="hash" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="input-patente" placeholder="EJ: AB1234" required autocomplete="off"
+                                    class="w-full pl-10 pr-10 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white placeholder-zinc-500 font-bold text-sm focus:outline-none focus:border-vulca-500 transition-all uppercase tracking-wider">
+                                
+                                <span id="patente-status-icon" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500"></span>
+                            </div>
+                            <span id="text-status-patente" class="block text-[10px] font-semibold mt-1 min-h-[14px]"></span>
+                        </div>
+
+                        <div>
+                            <label for="input-chofer" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Nombre Chofer</label>
+                            <input type="text" id="input-chofer" placeholder="Nombre del conductor"
+                                class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white text-sm focus:outline-none focus:border-vulca-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Empresa Dropdown -->
+                    <div>
+                        <label for="combo-empresa" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Empresa Cliente</label>
+                        <select id="combo-empresa"
+                            class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white text-sm focus:outline-none focus:border-vulca-500 transition-all">
+                            <option value="">-- Particular / Sin Empresa --</option>
+                        </select>
+                    </div>
+
+                    <!-- Detalle del Servicio (Tipo de Trabajo) -->
+                    <div>
+                        <label for="input-detalle" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Detalle del Servicio (Tipo de Trabajo)</label>
+                        <textarea id="input-detalle" placeholder="Escriba el tipo de trabajo realizado (Ej: Parche neumático delantero derecho, Balanceo de ruedas, Cambio de neumático trasero izquierdo...)" required rows="3"
+                            class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-vulca-500 transition-all text-sm resize-none"></textarea>
+                    </div>
+
+                    <!-- Cantidad y Valor -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-cantidad" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Cantidad</label>
+                            <div class="flex items-center bg-zinc-900 border border-bordercolor rounded-xl overflow-hidden">
+                                <button type="button" onclick="modificarCantidad(-1)" class="px-3 py-2.5 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <input type="number" id="input-cantidad" value="1" min="1" required readonly
+                                    class="w-full bg-transparent text-center font-bold text-white focus:outline-none">
+                                <button type="button" onclick="modificarCantidad(1)" class="px-3 py-2.5 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-total" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Valor Total ($)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500 font-bold">$</span>
+                                <input type="number" id="input-total" placeholder="Colocar valor manual" required min="0"
+                                    class="w-full pl-7 pr-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white font-bold placeholder-zinc-600 focus:outline-none focus:border-vulca-500 transition-all text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Método de Pago -->
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">Método de Pago</label>
+                        <input type="hidden" id="input-metodopago" value="Efectivo" required>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <button type="button" onclick="seleccionarMetodoPago('Efectivo')" id="pay-Efectivo"
+                                class="pay-btn py-2.5 bg-zinc-900 border border-vulca-500 text-vulca-500 rounded-xl font-bold text-xs flex items-center justify-center space-x-1 transition-all">
+                                <i data-lucide="banknote" class="w-4 h-4"></i>
+                                <span>Efectivo</span>
+                            </button>
+                            <button type="button" onclick="seleccionarMetodoPago('Transferencia')" id="pay-Transferencia"
+                                class="pay-btn py-2.5 bg-zinc-900 border border-bordercolor text-zinc-400 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1 transition-all">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Transf.</span>
+                            </button>
+                            <button type="button" onclick="seleccionarMetodoPago('Tarjeta')" id="pay-Tarjeta"
+                                class="pay-btn py-2.5 bg-zinc-900 border border-bordercolor text-zinc-400 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1 transition-all">
+                                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                <span>Tarjeta</span>
+                            </button>
+                            <button type="button" onclick="seleccionarMetodoPago('Crédito Empresa')" id="pay-Credito"
+                                class="pay-btn py-2.5 bg-zinc-900 border border-bordercolor text-zinc-400 rounded-xl font-semibold text-xs flex items-center justify-center space-x-1 transition-all">
+                                <i data-lucide="building" class="w-4 h-4"></i>
+                                <span>Crédito</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <button type="submit" id="btn-submit-orden"
+                            class="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center space-x-2 transition-all shadow-lg">
+                            <i data-lucide="save" class="w-5 h-5"></i>
+                            <span>💾 GUARDAR ÓRDEN DE TRABAJO</span>
+                        </button>
+                        <button type="button" onclick="limpiarFormularioCompleto()"
+                            class="py-3.5 px-6 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 font-bold rounded-xl flex items-center justify-center space-x-2 transition-all">
+                            <i data-lucide="trash" class="w-5 h-5"></i>
+                            <span>🧹 LIMPIAR FORMULARIO</span>
+                        </button>
+                    </div>
+
+                </form>
+
+                <!-- Columna Lateral derecha -->
+                <div class="lg:col-span-1 bg-darkcard border border-bordercolor rounded-2xl p-5 space-y-4 shadow-xl h-fit">
+                    <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-bordercolor pb-2 flex items-center justify-between">
+                        <span>Servicios Recientes</span>
+                        <span class="px-2 py-0.5 bg-vulca-500/10 text-vulca-400 rounded text-[9px] font-bold tracking-widest uppercase">Hoy</span>
+                    </h3>
+                    <div id="taller-recientes-container" class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- Cargado dinámicamente -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISTA 2: CAJA (CUADRATURA DIARIA Y CIERRE) -->
+        <section id="view-caja" class="tab-content space-y-6 hidden">
+            
+            <!-- Header y Filtro por fecha -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-bordercolor pb-4">
+                <div class="space-y-1">
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <span class="mr-2">📊</span> Cuadratura Diaria y Cierre de Caja
+                    </h2>
+                    <p class="text-xs text-zinc-400">Resumen total de ventas y detalle de órdenes del día.</p>
+                </div>
+                
+                <!-- Filtro de Fecha -->
+                <div class="flex items-center space-x-2 bg-darkcard p-2 rounded-xl border border-bordercolor w-fit self-end md:self-auto">
+                    <span class="text-xs font-bold text-zinc-400">Fecha:</span>
+                    <input type="text" id="caja-fecha-filtro" placeholder="YYYY-MM-DD"
+                        class="w-28 px-2 py-1 bg-zinc-900 border border-bordercolor rounded-lg text-xs font-semibold text-white focus:outline-none focus:border-vulca-500">
+                    <button type="button" onclick="recargarDatosCaja()"
+                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition-all">
+                        🔍 Consultar
+                    </button>
+                    <button type="button" onclick="cajaSetFechaHoy()"
+                        class="px-3 py-1 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 font-bold rounded-lg text-xs transition-all">
+                        📅 Hoy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tarjetas de Métricas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-darkcard border border-bordercolor rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                    <span class="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">💰 TOTAL RECAUDADO</span>
+                    <span id="stat-total-recaudado" class="text-2xl font-extrabold text-white mt-1">$0</span>
+                </div>
+
+                <div class="bg-darkcard border border-bordercolor rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                    <span class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">📋 N° DE ÓRDENES</span>
+                    <span id="stat-total-ordenes" class="text-2xl font-extrabold text-white mt-1">0</span>
+                </div>
+
+                <div class="bg-darkcard border border-bordercolor rounded-xl p-4 flex flex-col justify-between shadow-lg">
+                    <span class="text-[11px] font-bold text-orange-400 uppercase tracking-wider">📈 TICKET PROMEDIO</span>
+                    <span id="stat-ticket-promedio" class="text-2xl font-extrabold text-white mt-1">$0</span>
+                </div>
+            </div>
+
+            <!-- Grid de Estadísticas de Caja -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- Columna Izquierda -->
+                <div class="lg:col-span-1 space-y-6">
+                    
+                    <div class="bg-darkcard border border-bordercolor rounded-xl p-4 space-y-3 shadow-lg">
+                        <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-bordercolor pb-2">Arqueo por Métodos de Pago</h3>
+                        <div id="caja-desglose-container" class="space-y-3">
+                            <!-- Dinámico -->
+                        </div>
+                    </div>
+
+                    <div class="bg-darkcard border border-bordercolor rounded-xl p-4 space-y-4 shadow-lg">
+                        <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-bordercolor pb-2 flex items-center justify-between">
+                            <span>📊 Estadísticas de Ingresos</span>
+                            <i data-lucide="bar-chart-2" class="w-4 h-4 text-vulca-500"></i>
+                        </h3>
+                        
+                        <div class="space-y-3 text-xs">
+                            <div class="flex justify-between items-center bg-zinc-900/60 p-2.5 border border-bordercolor rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span class="text-zinc-400">Caja Física (Efectivo)</span>
+                                </div>
+                                <span id="caja-stat-efectivo" class="font-bold text-white">$0</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-zinc-900/60 p-2.5 border border-bordercolor rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                    <span class="text-zinc-400">Banco (Transferencia + Tarjeta)</span>
+                                </div>
+                                <span id="caja-stat-banco" class="font-bold text-white">$0</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-zinc-900/60 p-2.5 border border-bordercolor rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    <span class="text-zinc-400">Por Cobrar (Crédito Flota)</span>
+                                </div>
+                                <span id="caja-stat-credito" class="font-bold text-white">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 pt-1">
+                            <h4 class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Servicios Realizados</h4>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="bg-zinc-900/40 p-2 border border-bordercolor rounded-lg flex flex-col">
+                                    <span class="text-zinc-500 text-[9px] font-bold uppercase">Parches</span>
+                                    <span id="caja-count-parche" class="text-base font-bold text-white">0</span>
+                                </div>
+                                <div class="bg-zinc-900/40 p-2 border border-bordercolor rounded-lg flex flex-col">
+                                    <span class="text-zinc-500 text-[9px] font-bold uppercase">Balanceos</span>
+                                    <span id="caja-count-balanceo" class="text-base font-bold text-white">0</span>
+                                </div>
+                                <div class="bg-zinc-900/40 p-2 border border-bordercolor rounded-lg flex flex-col">
+                                    <span class="text-zinc-500 text-[9px] font-bold uppercase">Cambios</span>
+                                    <span id="caja-count-cambio" class="text-base font-bold text-white">0</span>
+                                </div>
+                                <div class="bg-zinc-900/40 p-2 border border-bordercolor rounded-lg flex flex-col">
+                                    <span class="text-zinc-500 text-[9px] font-bold uppercase">Otros</span>
+                                    <span id="caja-count-otros" class="text-base font-bold text-white">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-darkcard border border-bordercolor rounded-xl p-4 space-y-4 shadow-lg">
+                        <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-bordercolor pb-2 flex items-center justify-between">
+                            <span>Ventas de los Últimos 7 Días</span>
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>
+                        </h3>
+                        
+                        <div class="h-32 flex items-end justify-between px-2 pt-4 pb-2 border-b border-bordercolor/50 gap-2" id="historico-grafico-barras"></div>
+                        <div class="flex justify-between text-[8px] text-zinc-500 font-bold px-1" id="historico-grafico-leyenda"></div>
+                    </div>
+
+                </div>
+
+                <!-- Columna Derecha -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-darkcard border border-bordercolor rounded-xl p-5 space-y-3 shadow-lg">
+                        <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider border-b border-bordercolor pb-2">Detalle de Órdenes</h3>
+                        <div class="overflow-x-auto rounded-lg border border-bordercolor">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-zinc-900 text-zinc-300 font-bold border-b border-bordercolor">
+                                        <th class="py-3 px-3 text-center">N° Orden</th>
+                                        <th class="py-3 px-3 text-center">Patente</th>
+                                        <th class="py-3 px-3">Empresa</th>
+                                        <th class="py-3 px-3">Chofer</th>
+                                        <th class="py-3 px-3">Detalle Servicio</th>
+                                        <th class="py-3 px-3 text-center">Cant.</th>
+                                        <th class="py-3 px-3 text-right">Valor Total ($)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="caja-table-body" class="divide-y divide-bordercolor/30 text-zinc-300">
+                                    <!-- Dinámico -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISTA 3: ADMINISTRACIÓN (EXPORTACIÓN Y CRUD) -->
+        <section id="view-admin" class="tab-content space-y-6 hidden">
+            
+            <div class="space-y-1 border-b border-bordercolor pb-3">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <span class="mr-2">📄</span> Exportación y Estados de Pago (Excel)
+                </h2>
+                <p class="text-xs text-zinc-400">Genere planillas detalladas formateadas para facturación a empresas.</p>
+            </div>
+
+            <!-- Grid adaptable -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- Columna Izquierda -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-darkcard border border-bordercolor rounded-2xl p-5 space-y-4 shadow-xl">
+                        <form id="form-exportar" class="space-y-4">
+                            <!-- Empresa Dropdown -->
+                            <div>
+                                <label for="export-empresa" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Seleccionar Empresa</label>
+                                <select id="export-empresa" required
+                                    class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm">
+                                    <option value="">Seleccione una empresa...</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Rango de fecha -->
+                            <div class="grid grid-cols-1 gap-3">
+                                <div>
+                                    <label for="export-f-inicio" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Fecha Inicio</label>
+                                    <input type="text" id="export-f-inicio" placeholder="YYYY-MM-DD" required
+                                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white text-sm focus:outline-none focus:border-vulca-500 transition-all font-semibold">
+                                </div>
+                                <div>
+                                    <label for="export-f-fin" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Fecha Fin</label>
+                                    <input type="text" id="export-f-fin" placeholder="YYYY-MM-DD" required
+                                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white text-sm focus:outline-none focus:border-vulca-500 transition-all font-semibold">
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="consultarOrdenesExportar()"
+                                class="w-full py-2.5 bg-zinc-900 border border-bordercolor hover:border-vulca-500/50 hover:bg-zinc-800 text-zinc-300 font-bold rounded-xl text-xs flex items-center justify-center space-x-1.5 transition-all">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                                <span>🔍 Consultar Órdenes</span>
+                            </button>
+                        </form>
+
+                        <!-- Resumen Previo -->
+                        <div class="p-4 bg-zinc-900 border border-bordercolor rounded-xl space-y-3.5 shadow-md">
+                            <div class="flex flex-col space-y-1">
+                                <span id="prev-total-ordenes" class="text-xs font-bold text-zinc-400">Órdenes a exportar: --</span>
+                                <span id="prev-monto-total" class="text-sm font-extrabold text-emerald-400">Monto Total: --</span>
+                            </div>
+                            <button type="button" id="btn-generar-excel" disabled onclick="ejecutarDescargaExcel()"
+                                class="w-full py-3 bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed font-bold rounded-xl flex items-center justify-center space-x-2 transition-all shadow-md">
+                                <i data-lucide="file-spreadsheet" class="w-4.5 h-4.5"></i>
+                                <span>📊 GENERAR EXCEL</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-darkcard border border-bordercolor rounded-2xl overflow-hidden shadow-xl">
+                        <!-- Sub tabs -->
+                        <div class="flex border-b border-bordercolor bg-zinc-900/50">
+                            <button type="button" onclick="switchAdminSubTab('empresas')" id="subtab-empresas"
+                                class="flex-1 py-3 text-center text-xs font-bold text-vulca-500 border-b-2 border-vulca-500 uppercase tracking-wider transition-all">
+                                Gestión Empresas
+                            </button>
+                            <button type="button" onclick="switchAdminSubTab('vehiculos')" id="subtab-vehiculos"
+                                class="flex-1 py-3 text-center text-xs font-bold text-zinc-500 border-b-2 border-transparent uppercase tracking-wider transition-all">
+                                Gestión Vehículos
+                            </button>
+                        </div>
+
+                        <!-- CRUD EMPRESAS CONTENT -->
+                        <div id="crud-empresas-container" class="p-5 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Empresas Registradas</h4>
+                                <button type="button" onclick="openAddEmpresaModal()"
+                                    class="px-2.5 py-1 bg-vulca-500/10 hover:bg-vulca-500/20 text-vulca-400 text-xs font-bold rounded-lg border border-vulca-500/20 flex items-center space-x-1 transition-all">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Agregar</span>
+                                </button>
+                            </div>
+                            
+                            <div class="overflow-x-auto border border-bordercolor rounded-xl">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-zinc-900 text-zinc-400 font-bold border-b border-bordercolor">
+                                            <th class="py-2.5 px-3 font-semibold">RUT</th>
+                                            <th class="py-2.5 px-3 font-semibold">Razón Social</th>
+                                            <th class="py-2.5 px-3 font-semibold text-right">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-empresas-body" class="divide-y divide-bordercolor/30 text-zinc-300">
+                                        <!-- Cargado dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- CRUD VEHÍCULOS CONTENT -->
+                        <div id="crud-vehiculos-container" class="p-5 space-y-4 hidden">
+                            <div class="flex justify-between items-center">
+                                <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Flota de Vehículos</h4>
+                                <button type="button" onclick="openAddVehiculoModal()"
+                                    class="px-2.5 py-1 bg-vulca-500/10 hover:bg-vulca-500/20 text-vulca-400 text-xs font-bold rounded-lg border border-vulca-500/20 flex items-center space-x-1 transition-all">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Agregar</span>
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto border border-bordercolor rounded-xl">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-zinc-900 text-zinc-400 font-bold border-b border-bordercolor">
+                                            <th class="py-2.5 px-3 font-semibold">Patente</th>
+                                            <th class="py-2.5 px-3 font-semibold">Chofer</th>
+                                            <th class="py-2.5 px-3 font-semibold">Empresa</th>
+                                            <th class="py-2.5 px-3 font-semibold text-right">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbl-vehiculos-body" class="divide-y divide-bordercolor/30 text-zinc-300">
+                                        <!-- Cargado dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- NAVEGACIÓN BOTTOM BAR -->
+    <nav id="mobile-nav" class="bg-darkcard border-t border-bordercolor fixed bottom-0 left-0 right-0 z-40 shrink-0 py-1 md:hidden">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <button type="button" onclick="switchTab('taller')" id="nav-taller"
+                class="flex-1 flex flex-col items-center justify-center py-2 text-vulca-500 transition-all-300 relative">
+                <i data-lucide="wrench" class="w-5 h-5 stroke-[2.2]"></i>
+                <span class="text-[10px] font-bold mt-1 tracking-wide uppercase">Taller</span>
+                <span class="absolute top-0 w-8 h-[3px] bg-vulca-500 rounded-full"></span>
+            </button>
+
+            <button type="button" onclick="switchTab('caja')" id="nav-caja"
+                class="flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 transition-all-300 relative">
+                <i data-lucide="wallet" class="w-5 h-5 stroke-[2]"></i>
+                <span class="text-[10px] font-semibold mt-1 tracking-wide uppercase">Caja</span>
+                <span class="absolute top-0 w-8 h-[3px] bg-transparent rounded-full transition-all"></span>
+            </button>
+
+            <button type="button" onclick="switchTab('admin')" id="nav-admin"
+                class="flex-1 flex flex-col items-center justify-center py-2 text-zinc-500 transition-all-300 relative">
+                <i data-lucide="sliders" class="w-5 h-5 stroke-[2]"></i>
+                <span class="text-[10px] font-semibold mt-1 tracking-wide uppercase">Admin</span>
+                <span class="absolute top-0 w-8 h-[3px] bg-transparent rounded-full transition-all"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODALES GESTIÓN -->
+    <div id="modal-empresa" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden p-4">
+        <div class="bg-darkcard border border-bordercolor rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-bordercolor flex items-center justify-between bg-zinc-900/50">
+                <h3 class="font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-1.5">
+                    <i data-lucide="building" class="w-4 h-4 text-vulca-500"></i>
+                    <span>Nueva Empresa Cliente</span>
+                </h3>
+                <button type="button" onclick="closeAddEmpresaModal()" class="text-zinc-500 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="form-empresa" class="p-5 space-y-4">
+                <div>
+                    <label for="empresa-rut" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">RUT Empresa</label>
+                    <input type="text" id="empresa-rut" placeholder="Ej: 76.543.210-K" required
+                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm">
+                </div>
+                <div>
+                    <label for="empresa-razon" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Razón Social</label>
+                    <input type="text" id="empresa-razon" placeholder="Ej: Transportes del Sur Ltda." required
+                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm">
+                </div>
+                <div class="pt-2 flex space-x-3">
+                    <button type="button" onclick="closeAddEmpresaModal()"
+                        class="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 font-semibold rounded-xl text-xs border border-bordercolor transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 bg-gradient-to-r from-vulca-500 to-orange-600 hover:from-vulca-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs transition-all shadow-md">
+                        Guardar Empresa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR VEHÍCULO -->
+    <div id="modal-vehiculo" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm hidden p-4">
+        <div class="bg-darkcard border border-bordercolor rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-bordercolor flex items-center justify-between bg-zinc-900/50">
+                <h3 class="font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-1.5">
+                    <i data-lucide="truck" class="w-4 h-4 text-vulca-500"></i>
+                    <span>Registrar Vehículo</span>
+                </h3>
+                <button type="button" onclick="closeAddVehiculoModal()" class="text-zinc-500 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="form-vehiculo" class="p-5 space-y-4">
+                <div>
+                    <label for="vehiculo-patente" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Patente</label>
+                    <input type="text" id="vehiculo-patente" placeholder="Ej: HRXW80" required maxlength="10"
+                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm font-bold uppercase tracking-widest">
+                </div>
+                <div>
+                    <label for="vehiculo-empresa" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Empresa Propietaria</label>
+                    <select id="vehiculo-empresa" required
+                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm">
+                        <option value="">Seleccione empresa...</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="vehiculo-chofer" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Nombre Chofer</label>
+                    <input type="text" id="vehiculo-chofer" placeholder="Ej: Pedro Gómez" required
+                        class="w-full px-4 py-2.5 bg-zinc-900 border border-bordercolor rounded-xl text-white focus:outline-none focus:border-vulca-500 text-sm">
+                </div>
+                <div class="pt-2 flex space-x-3">
+                    <button type="button" onclick="closeAddVehiculoModal()"
+                        class="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 font-semibold rounded-xl text-xs border border-bordercolor transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 bg-gradient-to-r from-vulca-500 to-orange-600 hover:from-vulca-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs transition-all shadow-md">
+                        Guardar Vehículo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- API Client JS -->
+    <script src="js/api.js"></script>
+    
+    <!-- Main Application UI JS -->
+    <script src="js/app.js"></script>
+
+</body>
+</html>

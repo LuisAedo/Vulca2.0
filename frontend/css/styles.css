@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --font-outfit: 'Outfit', sans-serif;
+}
+
+body {
+    font-family: var(--font-outfit);
+    background-color: #09090b; /* Zinc 950 */
+    color: #f4f4f5; /* Zinc 100 */
+}
+
+/* Custom scrollbar for modern browsers */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #18181b; /* Zinc 900 */
+}
+::-webkit-scrollbar-thumb {
+    background: #3f3f46; /* Zinc 700 */
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #f59e0b; /* Amber 500 */
+}
+
+/* Micro-animations */
+.transition-all-300 {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-orange:hover {
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+}
+
+.glow-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.glow-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(800px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(245, 158, 11, 0.06), transparent 40%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Tab Transitions */
+.tab-content {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+}
+
+.tab-content.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Custom autocomplete list styling */
+.autocomplete-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+/* CSS Grid layout helper for taller view quick buttons */
+.quick-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.75rem;
+}
+
+/* State class for logged-out view */
+body.logged-out #header-nav,
+body.logged-out #header-status,
+body.logged-out #mobile-nav,
+body.logged-out #main-content {
+    display: none !important;
+}
